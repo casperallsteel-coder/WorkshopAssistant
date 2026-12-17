@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Svejsesymboler — WorkshopAssistant</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:1000px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.top-menu{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#e8f1f6;border-bottom:1px solid #d5e0e8}.top-menu label{margin:0;font-size:14px}.top-menu select{width:auto;min-width:220px;padding:9px 12px;border:1px solid #a4b7c8;background:#fff;border-radius:7px;font-size:15px;color:#17324d}.body{padding:24px}.intro,.muted{color:#526577}.muted{font-size:13px;line-height:1.5}.lead{font-size:17px;line-height:1.5}.section{margin-top:30px}.section h2{margin:0 0 14px;font-size:20px}.reading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.reading-card{background:#f6f9fb;border:1px solid #dbe5ed;border-radius:9px;padding:16px}.reading-card h3{margin:0 0 8px;font-size:16px}.reading-card p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#526577}.diagram{display:block;width:100%;height:auto;max-height:120px;color:#17324d}.search-wrap{max-width:450px;margin:16px 0}.search-wrap label{display:block;font-weight:600;margin:0 0 6px}.search-wrap input{width:100%;padding:11px 12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:16px;color:#17324d}.search-wrap input:focus{outline:3px solid #68b6d0}.count{margin:8px 0;color:#526577;font-size:14px}.table-wrap{overflow-x:auto;border:1px solid #d5e0e8;border-radius:9px}.symbols-table{width:100%;min-width:700px;border-collapse:collapse}.symbols-table th,.symbols-table td{padding:11px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #e1e8ed}.symbols-table thead th{background:#f4f8fa}.symbols-table tbody tr:nth-child(even){background:#f8fafc}.symbols-table tbody tr:hover{background:#e8f5f1}.symbols-table tbody tr[hidden]{display:none}.symbol-icon{display:block;width:70px;height:42px;color:#17324d}.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.note-card{border:1px solid #dbe5ed;border-radius:9px;padding:16px;background:#fbfcfd}.note-card h3{margin:0 0 8px;font-size:16px}.note-card p{margin:0;color:#526577;font-size:14px;line-height:1.55}.example{font-family:Consolas,monospace;font-size:17px;color:#17324d;font-weight:700}.caution{margin-top:24px;padding:14px 16px;border-left:4px solid #e3a32f;background:#fff8e9;color:#57451f;font-size:14px;line-height:1.5}.sources{font-size:13px;color:#526577;line-height:1.6;margin-top:18px}.sources a{color:#17627d}@media(max-width:720px){main{margin:12px}.body{padding:18px}.reading-grid{grid-template-columns:1fr}.notes-grid{grid-template-columns:1fr}.top-menu{padding:10px 18px}.top-menu select{flex:1;min-width:0}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<h1>SVEJSESYMBOLER</h1>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option><option value="gevind.html">Gevindtabel</option><option value="svejsesymboler.html">Svejsesymboler</option></select></nav>
+<div class="body">
+<p class="lead">En hurtig oversigt over almindelige svejsesymboler, deres placering og typiske målbetegnelser.</p>
+<p class="muted">Oversigten tager udgangspunkt i ISO 2553, system A. Symbolerne nedenfor er skematiske; tegningsnoter og den angivne standard gælder altid.</p>
+
+<section class="section" aria-labelledby="read-title">
+<h2 id="read-title">Sådan læses svejsesymbolet</h2>
+<div class="reading-grid">
+<article class="reading-card">
+<h3>Reference- og pil-linje</h3>
+<svg class="diagram" viewBox="0 0 300 110" role="img" aria-label="Pil peger på svejsestedet og møder en heltrukken samt en stiplet referencelinje">
+<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 83 92 30H276"/><path d="M92 42H276" stroke-dasharray="7 6"/><path d="m92 30-10 2 6 8"/></g>
+<path d="M132 30 147 12 162 30Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="168" y="25" font-size="12" fill="currentColor">heltrukken</text><text x="168" y="57" font-size="12" fill="currentColor">stiplet</text>
+</svg>
+<p>Pilen peger på samlingen. Den heltrukne linje angiver pilesiden; den stiplede linje angiver den modsatte side.</p>
+</article>
+<article class="reading-card">
+<h3>Symbol på én eller begge linjer</h3>
+<svg class="diagram" viewBox="0 0 300 110" role="img" aria-label="Svejsetrekantsymbol vist på hver af to referencelinjer">
+<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 30H276"/><path d="M22 64H276" stroke-dasharray="7 6"/></g>
+<path d="M91 30 106 12 121 30Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<path d="M155 64 170 46 185 64Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="196" y="27" font-size="12" fill="currentColor">pileside</text><text x="196" y="61" font-size="12" fill="currentColor">modsatte side</text>
+</svg>
+<p>Placeringen fortæller, hvilken side der skal svejses. Symbol på begge linjer angiver svejsning på begge sider.</p>
+</article>
+<article class="reading-card">
+<h3>Hale og supplerende tegn</h3>
+<svg class="diagram" viewBox="0 0 300 110" role="img" aria-label="Skematisk svejsesymbol med pil, reference, svejsetegn og hale">
+<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 78 86 31H190"/><path d="M190 31 230 13M190 31 230 49"/></g>
+<path d="M109 31 124 13 139 31Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="236" y="20" font-size="12" fill="currentColor">proces</text><text x="236" y="48" font-size="12" fill="currentColor">eller note</text>
+</svg>
+<p>Halen bruges til proces, procedure eller andre instruktioner. Den kan udelades, hvis den ikke er nødvendig.</p>
+</article>
+</div>
+</section>
+
+<section class="section" aria-labelledby="basic-title">
+<h2 id="basic-title">Almindelige grundsymboler</h2>
+<div class="search-wrap"><label for="symbolSearch">Søg blandt grundsymboler</label><input id="symbolSearch" type="search" placeholder="f.eks. kantsøm, V eller skråkant" autocomplete="off"></div>
+<p class="count" id="resultCount" aria-live="polite"></p>
+<div class="table-wrap">
+<table class="symbols-table">
+<thead><tr><th scope="col">Symbol (skematisk)</th><th scope="col">Navn</th><th scope="col">Betydning / anvendelse</th></tr></thead>
+<tbody id="symbolRows">
+<tr data-search="kantsøm kantsømssvejsning fillet trekant"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M18 34V8L47 34Z"/></svg></td><th scope="row">Kantsøm</th><td>Trekantssymbol for en kantsøm, typisk i T-, hjørne- eller overlapssamlinger.</td></tr>
+<tr data-search="i-søm i stumpsøm square butt parallel"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M24 7V35M43 7V35"/></svg></td><th scope="row">I-stumpsøm</th><td>Parallelle fugekanter uden skråfuge; kan bruges, når samlingen ikke kræver skrå kantforberedelse.</td></tr>
+<tr data-search="v-søm v-stumpsøm v-fuge"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M18 7 34 35 50 7"/></svg></td><th scope="row">V-stumpsøm</th><td>V-fuge med fugekanter forberedt på begge emner.</td></tr>
+<tr data-search="x-søm dobbelt v dobbel v stumpsøm"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M18 7 34 21 50 7M18 35 34 21 50 35"/></svg></td><th scope="row">X-stumpsøm (dobbelt-V)</th><td>V-fuge forberedt fra begge sider af samlingen.</td></tr>
+<tr data-search="halv v enkel skråkant bevel"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M22 7V35L49 7"/></svg></td><th scope="row">Halv-V / enkel skråkant</th><td>Fugekant skråskåret på den ene plade; pilen viser den relevante samling.</td></tr>
+<tr data-search="k-søm dobbelt skråkant k-fuge"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M22 7V35L49 7M22 21 49 35"/></svg></td><th scope="row">K-søm (dobbelt skråkant)</th><td>Skrå fugekanter fra begge sider, typisk på den ene del af samlingen.</td></tr>
+<tr data-search="u-søm u-fuge"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M19 7V22C19 39 49 39 49 22V7"/></svg></td><th scope="row">U-stumpsøm</th><td>U-formet fugeforberedelse, ofte valgt ved større materialetykkelser.</td></tr>
+<tr data-search="dobbelt u u-søm begge sider"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M19 7V12C19 24 49 24 49 12V7M19 35V30C19 18 49 18 49 30V35"/></svg></td><th scope="row">Dobbelt-U-stumpsøm</th><td>U-formet fugeforberedelse fra begge sider af samlingen.</td></tr>
+<tr data-search="j-søm j-fuge"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M25 7V23C25 39 48 39 48 24"/></svg></td><th scope="row">J-stumpsøm</th><td>J-formet fugeforberedelse på den ene side af samlingen.</td></tr>
+<tr data-search="dobbelt j j-søm begge sider"><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M24 7V15C24 26 47 26 47 15V7M24 35V27C24 16 47 16 47 27V35"/></svg></td><th scope="row">Dobbelt-J-stumpsøm</th><td>J-formet fugeforberedelse fra begge sider af samlingen.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section" aria-labelledby="extra-title">
+<h2 id="extra-title">Supplerende symboler</h2>
+<div class="table-wrap">
+<table class="symbols-table">
+<thead><tr><th scope="col">Tegn (skematisk)</th><th scope="col">Betydning</th></tr></thead>
+<tbody>
+<tr><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M12 32 37 15H62M37 15a7 7 0 1 0 0 14a7 7 0 1 0 0-14"/></svg></td><th scope="row">Svejs hele vejen rundt om samlingen.</th></tr>
+<tr><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M12 32 37 15H62M37 15 50 2 61 14Z"/></svg></td><th scope="row">Montagesvejsning / svejsning på stedet.</th></tr>
+<tr><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M12 25H58M20 16H51"/></svg></td><th scope="row">Flad eller plan overfladekontur.</th></tr>
+<tr><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M12 29H58M20 19Q36 3 51 19"/></svg></td><th scope="row">Konveks overfladekontur.</th></tr>
+<tr><td><svg class="symbol-icon" viewBox="0 0 70 42" aria-hidden="true"><path d="M12 17H58M20 27Q36 40 51 27"/></svg></td><th scope="row">Konkav overfladekontur.</th></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section" aria-labelledby="dimensions-title">
+<h2 id="dimensions-title">Mål og placering</h2>
+<div class="notes-grid">
+<article class="note-card"><h3>Kantsømmål</h3><p><span class="example">a5</span> angiver en nominel a-måls-/halstykkelse på 5 mm. <span class="example">z6</span> angiver et z-mål/benmål på 6 mm. Brug den dimension, der står på tegningen.</p></article>
+<article class="note-card"><h3>Længde og afstand</h3><p>Ved afbrudte sømme angiver målene typisk svejselængde og afstand (deling). Læs tallene sammen med symbolplacering og tegningsstandard.</p></article>
+<article class="note-card"><h3>Overflade og efterbearbejdning</h3><p>Konturtegnet angiver ønsket profil. Et bogstav ved tegnet kan angive bearbejdning, f.eks. slibning; følg tegningsnoten for den præcise metode.</p></article>
+<article class="note-card"><h3>Procesinformation</h3><p>Halen kan indeholde proces, WPS/procedure, materiale eller en anden note. Den konkrete instruktion afhænger af tegnings- og kvalitetskrav.</p></article>
+</div>
+</section>
+
+<div class="caution"><strong>Vigtigt:</strong> Dette er en forenklet huskeoversigt, ikke en erstatning for ISO 2553, svejseprocedure (WPS) eller tegningsnoter. Tegningssystemer og symbolplacering kan variere; kontrollér altid den standard, der er angivet på tegningen.</div>
+<p class="sources">Reference: <a href="https://www.iso.org/obp/ui/#iso:std:iso:2553:en" target="_blank" rel="noopener noreferrer">ISO 2553:2019 — Welding and allied processes</a>. Symboltegningerne på siden er skematiske illustrationer.</p>
+</div>
+</main>
+<script>
+const pageMenu=document.getElementById('pageMenu');
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':location.pathname.toLowerCase().endsWith('/gevind.html')?'gevind.html':location.pathname.toLowerCase().endsWith('/svejsesymboler.html')?'svejsesymboler.html':'index.html';
+pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
+const searchField=document.getElementById('symbolSearch');
+const symbolRows=[...document.querySelectorAll('#symbolRows tr')];
+const resultCount=document.getElementById('resultCount');
+function filterSymbols(){
+ const query=searchField.value.trim().toLocaleLowerCase('da-DK');
+ let visible=0;
+ symbolRows.forEach(row=>{
+  const matches=!query||row.dataset.search.toLocaleLowerCase('da-DK').includes(query)||row.textContent.toLocaleLowerCase('da-DK').includes(query);
+  row.hidden=!matches;
+  if(matches)visible++;
+ });
+ resultCount.textContent=`Viser ${visible} af ${symbolRows.length} grundsymboler.`;
+}
+searchField.addEventListener('input',filterSymbols);
+filterSymbols();
+</script>
+</body>
+</html>
