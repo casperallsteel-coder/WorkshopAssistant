@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trekantsberegning — WorkshopAssistant</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.body{padding:24px}.nav{margin-bottom:20px}.nav a{color:#176b75;font-weight:600}.intro,.muted{color:#526577}.muted{font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}input:disabled{background:#edf1f4;color:#526577}.section-title{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #d5e0e8}.error{color:#b42318;min-height:20px;margin-top:16px}.results{margin-top:16px}.solution{background:#d6f3df;padding:16px;border-radius:9px;margin:12px 0}.solution h3{margin:0 0 10px;color:#14532d}.solution p{margin:7px 0;overflow-wrap:anywhere}.summary{font-weight:600}button{border:0;background:#287c88;color:#fff;padding:11px 18px;border-radius:7px;cursor:pointer;margin-top:16px;font-size:15px}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>TREKANTSBEREGNING</h1>
+<div class="body">
+<nav class="nav"><a href="index.html">← Tilbage til emneberegner</a></nav>
+<p class="intro">Beregn sider, vinkler, areal og omkreds. Brug samme længdeenhed for alle sider; decimalkomma og punktum accepteres.</p>
+<label for="mode">Beregningstype</label>
+<select id="mode">
+<option value="general">Alle trekanter</option>
+<option value="right">Retvinklet trekant (C = 90°)</option>
+</select>
+<div class="grid">
+<div>
+<h2 class="section-title">Sider</h2>
+<label for="sideA">Side a (modsat vinkel A)</label><input id="sideA" type="text" inputmode="decimal" placeholder="f.eks. 30">
+<label for="sideB">Side b (modsat vinkel B)</label><input id="sideB" type="text" inputmode="decimal" placeholder="f.eks. 40">
+<label for="sideC">Side c (modsat vinkel C)</label><input id="sideC" type="text" inputmode="decimal" placeholder="f.eks. 50">
+</div>
+<div>
+<h2 class="section-title">Vinkler</h2>
+<label for="angleA">Vinkel A (grader)</label><input id="angleA" type="text" inputmode="decimal" placeholder="f.eks. 36,87">
+<label for="angleB">Vinkel B (grader)</label><input id="angleB" type="text" inputmode="decimal" placeholder="f.eks. 53,13">
+<label for="angleC">Vinkel C (grader)</label><input id="angleC" type="text" inputmode="decimal" placeholder="f.eks. 90">
+</div>
+</div>
+<label for="unit">Længdeenhed</label>
+<select id="unit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option></select>
+<div class="error" id="error" role="alert" aria-live="polite"></div>
+<div class="results" id="results" aria-live="polite"><p class="muted">Indtast kendte værdier. For alle trekanter skal du angive mindst én side og nok oplysninger til at bestemme trekanten.</p></div>
+<button type="button" id="reset">Nulstil</button>
+<p class="muted">Understøtter SSS, SAS, ASA/AAS og SSA. SSA kan give to mulige løsninger. I retvinklet tilstand er vinkel C fast 90°.</p>
+</div>
+</main>
+<script>
+const sideFields=['sideA','sideB','sideC'].map(id=>document.getElementById(id));
+const angleFields=['angleA','angleB','angleC'].map(id=>document.getElementById(id));
+const modeField=document.getElementById('mode');
+const unitField=document.getElementById('unit');
+const errorField=document.getElementById('error');
+const resultsField=document.getElementById('results');
+const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});
+let previousAngleC='';
+
+function parseValue(field){
+ const text=field.value.trim().replace(/\s/g,'').replace(',','.');
+ if(!text)return null;
+ if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(text))return NaN;
+ const value=Number(text);
+ return Number.isFinite(value)?value:NaN;
+}
+
+function sideCount(values){return values.filter(value=>value!==null).length}
+function angleCount(values){return values.filter(value=>value!==null).length}
+function radians(degrees){return degrees*Math.PI/180}
+function clamp(value,min,max){return Math.min(max,Math.max(min,value))}
+
+function anglesFromSides(sides){
+ const angles=[];
+ for(let i=0;i<3;i++){
+  const j=(i+1)%3,k=(i+2)%3;
+  const cosine=(sides[j]*sides[j]+sides[k]*sides[k]-sides[i]*sides[i])/(2*sides[j]*sides[k]);
+  angles[i]=Math.acos(clamp(cosine,-1,1))*180/Math.PI;
+ }
+ return angles;
+}
+
+function matchesKnown(candidate,sides,angles){
+ for(let i=0;i<3;i++){
+  if(sides[i]!==null&&Math.abs(candidate.sides[i]-sides[i])>Math.max(1e-7,Math.abs(sides[i])*0.001))return false;
+  if(angles[i]!==null&&Math.abs(candidate.angles[i]-angles[i])>Math.max(0.05,Math.abs(angles[i])*0.001))return false;
+ }
+ return candidate.sides.every(Number.isFinite)&&candidate.angles.every(Number.isFinite);
+}
+
+function candidateFromSides(sides){
+ const angles=anglesFromSides(sides);
+ return {sides,angles};
+}
+
+function solve(sides,angles){
+ const countSides=sideCount(sides),countAngles=angleCount(angles);
+ let candidates=[];
+ if(countAngles>=2&&countSides>=1){
+  const sum=angles.reduce((total,value)=>total+(value||0),0);
+  if(countAngles===3&&Math.abs(sum-180)>0.1)return {error:'Vinklerne skal tilsammen være 180°.'};
+  const completeAngles=angles.slice();
+  if(countAngles===2){
+   const missing=completeAngles.findIndex(value=>value===null);
+   completeAngles[missing]=180-sum;
+   if(completeAngles[missing]<=0)return {error:'De indtastede vinkler kan ikke danne en trekant.'};
+  }else if(sum>0){
+   for(let i=0;i<3;i++)completeAngles[i]=completeAngles[i]*180/sum;
+  }
+  const reference= sides.findIndex(value=>value!==null);
+  const scale=sides[reference]/Math.sin(radians(completeAngles[reference]));
+  const completeSides=completeAngles.map(value=>scale*Math.sin(radians(value)));
+  candidates=[{sides:completeSides,angles:completeAngles}];
+ }else if(countSides===3){
+  const [a,b,c]=sides;
+  if(a+b<=c||a+c<=b||b+c<=a)return {error:'De tre sider kan ikke danne en trekant.'};
+  candidates=[candidateFromSides(sides.slice())];
+ }else if(countSides===2&&countAngles===1){
+  const angleIndex=angles.findIndex(value=>value!==null);
+  const sideIndexes=sides.map((value,index)=>value!==null?index:-1).filter(index=>index!==-1);
+  const otherIndex=sideIndexes.find(index=>index!==angleIndex);
+  if(sides[angleIndex]===null){
+   const missing=angleIndex;
+   const j=sideIndexes[0],k=sideIndexes[1];
+   const squared=sides[j]*sides[j]+sides[k]*sides[k]-2*sides[j]*sides[k]*Math.cos(radians(angles[angleIndex]));
+   if(squared<=0)return {error:'De indtastede værdier kan ikke danne en trekant.'};
+   const completeSides=sides.slice();
+   completeSides[missing]=Math.sqrt(squared);
+   candidates=[candidateFromSides(completeSides)];
+  }else{
+   const ratio=sides[otherIndex]*Math.sin(radians(angles[angleIndex]))/sides[angleIndex];
+   if(ratio>1+1e-10)return {error:'De indtastede værdier kan ikke danne en trekant.'};
+   const firstAngle=Math.asin(clamp(ratio,0,1))*180/Math.PI;
+   const remainingIndex=[0,1,2].find(index=>index!==angleIndex&&index!==otherIndex);
+   const possibilities=[firstAngle,180-firstAngle];
+   for(const otherAngle of possibilities){
+    const remainingAngle=180-angles[angleIndex]-otherAngle;
+    if(remainingAngle<=1e-9)continue;
+    const completeAngles=angles.slice();
+    completeAngles[otherIndex]=otherAngle;
+    completeAngles[remainingIndex]=remainingAngle;
+    const completeSides=sides.slice();
+    completeSides[remainingIndex]=sides[angleIndex]*Math.sin(radians(remainingAngle))/Math.sin(radians(angles[angleIndex]));
+    candidates.push({sides:completeSides,angles:completeAngles});
+   }
+  }
+ }else{
+  return {error:'Angiv mindst én side og nok værdier til at bestemme trekanten.'};
+ }
+
+ candidates=candidates.filter(candidate=>matchesKnown(candidate,sides,angles));
+ candidates=candidates.filter((candidate,index,list)=>list.findIndex(other=>candidate.angles.every((angle,i)=>Math.abs(angle-other.angles[i])<1e-7))===index);
+ if(!candidates.length)return {error:'De indtastede værdier passer ikke sammen.'};
+ return {candidates};
+}
+
+function addLine(parent,label,text){
+ const paragraph=document.createElement('p');
+ const strong=document.createElement('strong');
+ strong.textContent=label+' ';
+ paragraph.append(strong,document.createTextNode(text));
+ parent.appendChild(paragraph);
+}
+
+function calculate(){
+ errorField.textContent='';
+ const sides=sideFields.map(parseValue);
+ const angles=angleFields.map(parseValue);
+ const userValues=[...sides,...angleFields.map((field,index)=>modeField.value==='right'&&index===2?null:parseValue(field))];
+ if(userValues.every(value=>value===null)){
+  resultsField.innerHTML='<p class="muted">Indtast kendte værdier. For alle trekanter skal du angive mindst én side og nok oplysninger til at bestemme trekanten.</p>';
+  return;
+ }
+ if(sides.some(value=>Number.isNaN(value))||angles.some(value=>Number.isNaN(value))){
+  resultsField.replaceChildren();
+  errorField.textContent='Indtast gyldige tal med decimalkomma eller punktum.';
+  return;
+ }
+ if(sides.some(value=>value!==null&&value<=0)){
+  resultsField.replaceChildren();
+  errorField.textContent='Sidelængder skal være større end 0.';
+  return;
+ }
+ if(angles.some(value=>value!==null&&(value<=0||value>=180))){
+  resultsField.replaceChildren();
+  errorField.textContent='Vinkler skal være større end 0° og mindre end 180°.';
+  return;
+ }
+ const outcome=solve(sides,angles);
+ resultsField.replaceChildren();
+ if(outcome.error){
+  errorField.textContent=outcome.error;
+  return;
+ }
+ if(outcome.candidates.length>1){
+  const summary=document.createElement('p');
+  summary.className='summary';
+  summary.textContent='Der er to mulige løsninger for de indtastede værdier.';
+  resultsField.appendChild(summary);
+ }
+ const unit=unitField.value;
+ outcome.candidates.forEach((candidate,index)=>{
+  const card=document.createElement('section');
+  card.className='solution';
+  const heading=document.createElement('h3');
+  heading.textContent=outcome.candidates.length>1?'Mulig løsning '+(index+1):'Resultat';
+  card.appendChild(heading);
+  addLine(card,'Sider:',candidate.sides.map((value,i)=>`${'abc'[i]} = ${numberFormat.format(value)} ${unit}`).join(' · '));
+  addLine(card,'Vinkler:',candidate.angles.map((value,i)=>`${'ABC'[i]} = ${numberFormat.format(value)}°`).join(' · '));
+  const [a,b,c]=candidate.sides;
+  const semiperimeter=(a+b+c)/2;
+  const area=Math.sqrt(Math.max(0,semiperimeter*(semiperimeter-a)*(semiperimeter-b)*(semiperimeter-c)));
+  addLine(card,'Areal:',`${numberFormat.format(area)} ${unit}²`);
+  addLine(card,'Omkreds:',`${numberFormat.format(a+b+c)} ${unit}`);
+  resultsField.appendChild(card);
+ });
+}
+
+function updateMode(){
+ if(modeField.value==='right'){
+  previousAngleC=angleFields[2].value;
+  angleFields[2].value='90';
+  angleFields[2].disabled=true;
+ }else{
+  angleFields[2].disabled=false;
+  angleFields[2].value=previousAngleC;
+ }
+ calculate();
+}
+
+modeField.addEventListener('change',updateMode);
+unitField.addEventListener('change',calculate);
+[...sideFields,...angleFields].forEach(field=>field.addEventListener('input',calculate));
+document.getElementById('reset').addEventListener('click',()=>{
+ sideFields.forEach(field=>field.value='');
+ angleFields.forEach(field=>{if(!field.disabled)field.value=''});
+ calculate();
+ sideFields[0].focus();
+});
+calculate();
+</script>
+</body>
+</html>
