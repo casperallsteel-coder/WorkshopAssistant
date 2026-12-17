@@ -7,12 +7,15 @@
 <style>
 :root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.body{padding:24px}.nav{margin-bottom:20px}.nav a{color:#176b75;font-weight:600}.intro,.muted{color:#526577}.muted{font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}input:disabled{background:#edf1f4;color:#526577}.section-title{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #d5e0e8}.error{color:#b42318;min-height:20px;margin-top:16px}.results{margin-top:16px}.solution{background:#d6f3df;padding:16px;border-radius:9px;margin:12px 0}.solution h3{margin:0 0 10px;color:#14532d}.solution p{margin:7px 0;overflow-wrap:anywhere}.summary{font-weight:600}.triangle-visual{display:block;width:100%;max-width:460px;height:auto;margin:8px auto 16px;background:linear-gradient(160deg,#f8fbff,#edf8f3);border:1px solid #dce8ee;border-radius:12px}.triangle-shape{fill:#bfe8df;fill-opacity:.75;stroke:#167c78;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #17324d20)}.vertex-dot{fill:#17324d;stroke:#fff;stroke-width:2}.vertex-letter{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:middle}.side-label{fill:#176b75;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#f8fbff;stroke-width:4px;stroke-linejoin:round}.angle-label{fill:#526577;font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:middle}.right-angle-mark{fill:none;stroke:#cf7b2c;stroke-width:2}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.grid{grid-template-columns:1fr}}
 </style>
+<style>
+.top-menu{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#e8f1f6;border-bottom:1px solid #d5e0e8}.top-menu label{margin:0;font-size:14px}.top-menu select{width:auto;min-width:220px;padding:9px 12px;border:1px solid #a4b7c8;background:#fff;border-radius:7px;font-size:15px;color:#17324d}@media(max-width:600px){.top-menu{padding:10px 18px}.top-menu select{flex:1;min-width:0}}
+</style>
 </head>
 <body>
 <main>
 <h1>TREKANTSBEREGNING</h1>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option></select></nav>
 <div class="body">
-<nav class="nav"><a href="index.html">← Tilbage til emneberegner</a></nav>
 <p class="intro">Beregn sider, vinkler, areal og omkreds. Brug samme længdeenhed for alle sider; decimalkomma og punktum accepteres.</p>
 <label for="mode">Beregningstype</label>
 <select id="mode">
@@ -49,6 +52,9 @@ const unitField=document.getElementById('unit');
 const errorField=document.getElementById('error');
 const resultsField=document.getElementById('results');
 const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});
+const pageMenu=document.getElementById('pageMenu');
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':'index.html';
+pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
 let previousAngleC='';
 
 function parseValue(field){
