@@ -13,7 +13,11 @@
 <h1>GEVINDTABEL</h1>
 <nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option><option value="gevind.html">Gevindtabel</option></select></nav>
 <div class="body">
-<p class="intro">Metrisk ISO-grovgevind med stigning og anbefalet forboringsdiameter.</p>
+<p class="intro">Metrisk ISO-grov- og fingevind med stigning og vejledende forboringsdiameter.</p>
+<div class="search-wrap">
+<label for="series">Vælg gevindserie</label>
+<select id="series"><option value="coarse">Grovgevind</option><option value="fine">Fingevind</option><option value="all">Vis alle</option></select>
+</div>
 <div class="search-wrap">
 <label for="search">Søg efter gevindstørrelse eller stigning</label>
 <input id="search" type="search" placeholder="f.eks. M6 eller 1,25" autocomplete="off">
@@ -21,12 +25,12 @@
 <p class="count" id="count" aria-live="polite"></p>
 <div class="table-wrap">
 <table class="thread-table">
-<caption>Metrisk ISO-grovgevind</caption>
+<caption id="tableCaption">Metrisk ISO-grovgevind</caption>
 <thead><tr><th scope="col">Gevind</th><th scope="col">Nominel diameter (mm)</th><th scope="col">Stigning (mm)</th><th scope="col">Forboring, ca. (mm)</th></tr></thead>
 <tbody id="threadRows"></tbody>
 </table>
 </div>
-<div class="note">Forboringsdiameteren er beregnet som nominel diameter minus gevindstigning (D − P) og er vejledende. Kontrollér altid mod gevindtap-producentens anbefalinger, materiale og ønsket gevindindgreb. Tabellen viser grovgevind; fingevind kan tilføjes særskilt.</div>
+<div class="note">Forboringsdiameteren er beregnet som nominel diameter minus gevindstigning (D − P) og er vejledende. Kontrollér altid mod gevindtap-producentens anbefalinger, materiale og ønsket gevindindgreb. Fingevindstabellen viser udvalgte ISO-stigninger; kontrollér altid den ønskede gevindkombination mod værktøjsleverandørens tabel.</div>
 </div>
 </main>
 <script>
@@ -34,15 +38,28 @@ const pageMenu=document.getElementById('pageMenu');
 pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':location.pathname.toLowerCase().endsWith('/gevind.html')?'gevind.html':'index.html';
 pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
 const searchField=document.getElementById('search');
+const seriesField=document.getElementById('series');
 const rowsField=document.getElementById('threadRows');
 const countField=document.getElementById('count');
+const captionField=document.getElementById('tableCaption');
 const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:2});
-const threads=[
+const coarseThreads=[
  [1,0.25],[1.2,0.25],[1.4,0.3],[1.6,0.35],[1.8,0.35],[2,0.4],[2.2,0.45],[2.5,0.45],
  [3,0.5],[3.5,0.6],[4,0.7],[4.5,0.75],[5,0.8],[6,1],[7,1],[8,1.25],[9,1.25],
  [10,1.5],[11,1.5],[12,1.75],[14,2],[16,2],[18,2.5],[20,2.5],[22,2.5],[24,3],
  [27,3],[30,3.5],[33,3.5],[36,4],[39,4],[42,4.5],[45,4.5],[48,5],[52,5],
  [56,5.5],[60,5.5],[64,6]
+];
+const fineThreads=[
+ [1,0.2],[1.2,0.2],[1.4,0.2],[1.6,0.2],[1.8,0.2],[2,0.2],[2.5,0.25],[3,0.35],
+ [3.5,0.35],[4,0.5],[5,0.5],[6,0.75],[7,0.75],[8,1],[8,0.75],[10,1.25],[10,1],
+ [12,1.5],[12,1.25],[14,1.5],[16,1.5],[18,2],[18,1.5],[20,2],[20,1.5],
+ [22,2],[22,1.5],[24,2],[27,2],[30,2],[33,2],[36,3],[39,3],[42,3],[45,3],
+ [48,3],[52,4],[56,4],[60,4],[64,4]
+];
+const threads=[
+ ...coarseThreads.map(([diameter,pitch])=>({diameter,pitch,series:'coarse'})),
+ ...fineThreads.map(([diameter,pitch])=>({diameter,pitch,series:'fine'}))
 ];
 
 function normalized(value){
@@ -51,14 +68,17 @@ function normalized(value){
 
 function renderRows(){
  const query=normalized(searchField.value.trim());
- const matches=threads.filter(([diameter,pitch])=>{
+ const selectedThreads=threads.filter(thread=>seriesField.value==='all'||thread.series===seriesField.value);
+ const matches=selectedThreads.filter(({diameter,pitch})=>{
   const size=numberFormat.format(diameter);
   const pitchText=numberFormat.format(pitch);
   const designation=normalized(`M${size}x${pitchText}`);
   return !query||`m${normalized(size)}`===query||designation===query||(query.includes('x')&&designation.startsWith(query))||normalized(pitchText).startsWith(query);
  });
+ const seriesName=seriesField.value==='fine'?'fingevind':seriesField.value==='all'?'grov- og fingevind':'grovgevind';
+ captionField.textContent=`Metrisk ISO-${seriesName}`;
  rowsField.replaceChildren();
- matches.forEach(([diameter,pitch])=>{
+ matches.forEach(({diameter,pitch})=>{
   const row=document.createElement('tr');
   const values=[
    `M${numberFormat.format(diameter)} × ${numberFormat.format(pitch)}`,
@@ -74,10 +94,11 @@ function renderRows(){
   });
   rowsField.appendChild(row);
  });
- countField.textContent=`Viser ${matches.length} af ${threads.length} gevindstørrelser.`;
+ countField.textContent=`Viser ${matches.length} af ${selectedThreads.length} gevindkombinationer.`;
 }
 
 searchField.addEventListener('input',renderRows);
+seriesField.addEventListener('change',renderRows);
 renderRows();
 </script>
 </body>
