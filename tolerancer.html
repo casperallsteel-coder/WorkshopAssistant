@@ -7,6 +7,9 @@
 <style>
 :root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.top-menu{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#e8f1f6;border-bottom:1px solid #d5e0e8}.top-menu label{margin:0;font-size:14px}.top-menu select{width:auto;min-width:220px;padding:9px 12px;border:1px solid #a4b7c8;background:#fff;border-radius:7px;font-size:15px;color:#17324d}.body{padding:24px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.intro,.muted{color:#526577}.muted{font-size:13px}.results{margin-top:20px}.result-card{background:#edf7f3;border-left:4px solid #287c88;padding:16px;border-radius:8px;margin:12px 0}.result-card h2{font-size:18px;margin:0 0 10px}.result-card p{margin:7px 0}.error{color:#b42318;min-height:20px;margin-top:12px}.note{background:#f8fafc;border:1px solid #dbe5ed;padding:14px;border-radius:8px;margin-top:20px;font-size:14px;color:#526577}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.top-menu{padding:10px 18px}.top-menu select{flex:1;min-width:0}.grid{grid-template-columns:1fr}}
 </style>
+<style>
+.reference-tables{margin-top:28px;padding-top:20px;border-top:1px solid #d5e0e8}.reference-tables h2{margin:0 0 8px;font-size:21px}.reference-tables h3{margin:24px 0 8px;font-size:17px}.table-scroll{overflow-x:auto;margin:10px 0 20px;border:1px solid #d5e0e8;border-radius:8px;background:#fff}.reference-table{width:100%;min-width:900px;border-collapse:collapse;font-size:14px}.reference-table.compact{min-width:620px}.reference-table.edge{min-width:480px}.reference-table caption{text-align:left;font-weight:600;padding:10px 12px;background:#edf3f7}.reference-table th,.reference-table td{padding:9px 11px;text-align:center;white-space:nowrap;border-bottom:1px solid #e1e8ed}.reference-table thead th{background:#f4f8fa}.reference-table th:first-child,.reference-table td:first-child{text-align:left}.reference-table tbody tr:nth-child(even){background:#f8fafc}
+</style>
 </head>
 <body>
 <main>
@@ -42,6 +45,49 @@
 <div class="error" id="error" role="alert" aria-live="polite"></div>
 <div class="results" id="results" aria-live="polite"><p class="muted">Indtast et længdemål for at se tolerancen. Vinkel og kantmål er valgfrie.</p></div>
 <div class="note">Vinkeltolerancen vælges efter længden af vinklens korteste ben. Tolerancer angivet særskilt på en tegning har forrang for generelle tolerancer. Opslaget følger tabelværdierne fra DIN ISO 2768-1 og -2, som vist i håndbogen.</div>
+<section class="reference-tables" aria-labelledby="referenceHeading">
+<h2 id="referenceHeading">Reference-tabeller</h2>
+<p class="muted">Værdierne er generelle tolerancer i mm, medmindre vinklen er angivet i grader og minutter. På mobil kan tabellerne rulles vandret.</p>
+<h3>Længdetolerancer</h3>
+<div class="table-scroll">
+<table class="reference-table">
+<caption>Generelle længdemål efter toleranceklasse</caption>
+<thead><tr><th scope="col">Klasse</th><th scope="col">0,5–3</th><th scope="col">&gt;3–6</th><th scope="col">&gt;6–30</th><th scope="col">&gt;30–120</th><th scope="col">&gt;120–400</th><th scope="col">&gt;400–1000</th><th scope="col">&gt;1000–2000</th><th scope="col">&gt;2000–4000</th></tr></thead>
+<tbody>
+<tr><th scope="row">F — fin</th><td>±0,05</td><td>±0,05</td><td>±0,1</td><td>±0,15</td><td>±0,2</td><td>±0,3</td><td>±0,5</td><td>—</td></tr>
+<tr><th scope="row">M — middel</th><td>±0,1</td><td>±0,1</td><td>±0,2</td><td>±0,3</td><td>±0,5</td><td>±0,8</td><td>±1,2</td><td>±2,0</td></tr>
+<tr><th scope="row">C — grov</th><td>±0,2</td><td>±0,3</td><td>±0,5</td><td>±0,8</td><td>±1,2</td><td>±2,0</td><td>±3,0</td><td>±4,0</td></tr>
+<tr><th scope="row">V — meget grov</th><td>—</td><td>±0,5</td><td>±1,0</td><td>±1,5</td><td>±2,5</td><td>±4,0</td><td>±6,0</td><td>±8,0</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Vinkeltolerancer</h3>
+<div class="table-scroll">
+<table class="reference-table compact">
+<caption>Vinkeltolerance efter længden af det korteste vinkelben</caption>
+<thead><tr><th scope="col">Klasse</th><th scope="col">Til og med 10</th><th scope="col">&gt;10–50</th><th scope="col">&gt;50–120</th><th scope="col">&gt;120–400</th><th scope="col">&gt;400</th></tr></thead>
+<tbody>
+<tr><th scope="row">F — fin</th><td>±1°</td><td>±0°30′</td><td>±0°20′</td><td>±0°10′</td><td>±0°5′</td></tr>
+<tr><th scope="row">M — middel</th><td>±1°</td><td>±0°30′</td><td>±0°20′</td><td>±0°10′</td><td>±0°5′</td></tr>
+<tr><th scope="row">C — grov</th><td>±1°30′</td><td>±1°</td><td>±0°30′</td><td>±0°15′</td><td>±0°10′</td></tr>
+<tr><th scope="row">V — meget grov</th><td>±3°</td><td>±2°</td><td>±1°</td><td>±0°30′</td><td>±0°20′</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Fasede og rundede kanter</h3>
+<div class="table-scroll">
+<table class="reference-table edge">
+<caption>Tolerance for fase/radiusmål</caption>
+<thead><tr><th scope="col">Klasse</th><th scope="col">0,5–3</th><th scope="col">&gt;3–6</th><th scope="col">&gt;6</th></tr></thead>
+<tbody>
+<tr><th scope="row">F — fin</th><td>±0,2</td><td>±0,5</td><td>±1,0</td></tr>
+<tr><th scope="row">M — middel</th><td>±0,2</td><td>±0,5</td><td>±1,0</td></tr>
+<tr><th scope="row">C — grov</th><td>±0,4</td><td>±1,0</td><td>±2,0</td></tr>
+<tr><th scope="row">V — meget grov</th><td>±0,4</td><td>±1,0</td><td>±2,0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
 </div>
 </main>
 <script>
