@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trekantsberegning — WorkshopAssistant</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.body{padding:24px}.nav{margin-bottom:20px}.nav a{color:#176b75;font-weight:600}.intro,.muted{color:#526577}.muted{font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}input:disabled{background:#edf1f4;color:#526577}.section-title{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #d5e0e8}.error{color:#b42318;min-height:20px;margin-top:16px}.results{margin-top:16px}.solution{background:#d6f3df;padding:16px;border-radius:9px;margin:12px 0}.solution h3{margin:0 0 10px;color:#14532d}.solution p{margin:7px 0;overflow-wrap:anywhere}.summary{font-weight:600}button{border:0;background:#287c88;color:#fff;padding:11px 18px;border-radius:7px;cursor:pointer;margin-top:16px;font-size:15px}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.grid{grid-template-columns:1fr}}
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.body{padding:24px}.nav{margin-bottom:20px}.nav a{color:#176b75;font-weight:600}.intro,.muted{color:#526577}.muted{font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}input:disabled{background:#edf1f4;color:#526577}.section-title{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #d5e0e8}.error{color:#b42318;min-height:20px;margin-top:16px}.results{margin-top:16px}.solution{background:#d6f3df;padding:16px;border-radius:9px;margin:12px 0}.solution h3{margin:0 0 10px;color:#14532d}.solution p{margin:7px 0;overflow-wrap:anywhere}.summary{font-weight:600}.triangle-visual{display:block;width:100%;max-width:460px;height:auto;margin:8px auto 16px;background:linear-gradient(160deg,#f8fbff,#edf8f3);border:1px solid #dce8ee;border-radius:12px}.triangle-shape{fill:#bfe8df;fill-opacity:.75;stroke:#167c78;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #17324d20)}.vertex-dot{fill:#17324d;stroke:#fff;stroke-width:2}.vertex-letter{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:middle}.side-label{fill:#176b75;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#f8fbff;stroke-width:4px;stroke-linejoin:round}.angle-label{fill:#526577;font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:middle}.right-angle-mark{fill:none;stroke:#cf7b2c;stroke-width:2}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -156,6 +156,77 @@ function addLine(parent,label,text){
  parent.appendChild(paragraph);
 }
 
+function svgNode(name,attributes){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+ Object.entries(attributes||{}).forEach(([key,value])=>node.setAttribute(key,String(value)));
+ return node;
+}
+
+function createTriangleIllustration(candidate,unit){
+ const [a,b,c]=candidate.sides;
+ const horizontal=(b*b+c*c-a*a)/(2*c);
+ const vertical=Math.sqrt(Math.max(0,b*b-horizontal*horizontal));
+ const minX=Math.min(0,c,horizontal),maxX=Math.max(0,c,horizontal);
+ const scale=Math.min(240/(maxX-minX),135/vertical);
+ const offsetX=180-(minX+maxX)*scale/2;
+ const baseY=180;
+ const points={
+  A:{x:offsetX,y:baseY},
+  B:{x:offsetX+c*scale,y:baseY},
+  C:{x:offsetX+horizontal*scale,y:baseY-vertical*scale}
+ };
+ const centroid={
+  x:(points.A.x+points.B.x+points.C.x)/3,
+  y:(points.A.y+points.B.y+points.C.y)/3
+ };
+ const svg=svgNode('svg',{viewBox:'0 0 360 245',class:'triangle-visual',role:'img','aria-label':'Illustration af trekanten med beregnede sider og vinkler'});
+ const title=svgNode('title',{});
+ title.textContent='Trekantens form';
+ const desc=svgNode('desc',{});
+ desc.textContent=`Siderne er ${candidate.sides.map((value,index)=>`${'abc'[index]} ${numberFormat.format(value)} ${unit}`).join(', ')}.`;
+ svg.append(title,desc);
+ svg.appendChild(svgNode('polygon',{class:'triangle-shape',points:['A','B','C'].map(name=>`${points[name].x},${points[name].y}`).join(' ')}));
+
+ if(Math.abs(candidate.angles[2]-90)<0.05){
+  const toA={x:points.A.x-points.C.x,y:points.A.y-points.C.y};
+  const toB={x:points.B.x-points.C.x,y:points.B.y-points.C.y};
+  const lengthA=Math.hypot(toA.x,toA.y),lengthB=Math.hypot(toB.x,toB.y);
+  const size=10;
+  const p1={x:points.C.x+toA.x/lengthA*size,y:points.C.y+toA.y/lengthA*size};
+  const p2={x:p1.x+toB.x/lengthB*size,y:p1.y+toB.y/lengthB*size};
+  const p3={x:points.C.x+toB.x/lengthB*size,y:points.C.y+toB.y/lengthB*size};
+  svg.appendChild(svgNode('path',{class:'right-angle-mark',d:`M${p1.x},${p1.y} L${p2.x},${p2.y} L${p3.x},${p3.y}`}));
+ }
+
+ [
+  {side:'a',from:'B',to:'C',index:0},
+  {side:'b',from:'C',to:'A',index:1},
+  {side:'c',from:'A',to:'B',index:2}
+ ].forEach(edge=>{
+  const first=points[edge.from],second=points[edge.to];
+  const middle={x:(first.x+second.x)/2,y:(first.y+second.y)/2};
+  const away={x:middle.x-centroid.x,y:middle.y-centroid.y};
+  const length=Math.hypot(away.x,away.y)||1;
+  const text=svgNode('text',{class:'side-label',x:middle.x+away.x/length*16,y:middle.y+away.y/length*16});
+  text.textContent=`${edge.side} = ${numberFormat.format(candidate.sides[edge.index])} ${unit}`;
+  svg.appendChild(text);
+ });
+
+ ['A','B','C'].forEach((name,index)=>{
+  const point=points[name];
+  const away={x:point.x-centroid.x,y:point.y-centroid.y};
+  const length=Math.hypot(away.x,away.y)||1;
+  svg.appendChild(svgNode('circle',{class:'vertex-dot',cx:point.x,cy:point.y,r:9}));
+  const letter=svgNode('text',{class:'vertex-letter',x:point.x,y:point.y});
+  letter.textContent=name;
+  svg.appendChild(letter);
+  const angle=svgNode('text',{class:'angle-label',x:point.x+away.x/length*27,y:point.y+away.y/length*27});
+  angle.textContent=`${numberFormat.format(candidate.angles[index])}°`;
+  svg.appendChild(angle);
+ });
+ return svg;
+}
+
 function calculate(){
  errorField.textContent='';
  const sides=sideFields.map(parseValue);
@@ -199,6 +270,7 @@ function calculate(){
   const heading=document.createElement('h3');
   heading.textContent=outcome.candidates.length>1?'Mulig løsning '+(index+1):'Resultat';
   card.appendChild(heading);
+  card.appendChild(createTriangleIllustration(candidate,unit));
   addLine(card,'Sider:',candidate.sides.map((value,i)=>`${'abc'[i]} = ${numberFormat.format(value)} ${unit}`).join(' · '));
   addLine(card,'Vinkler:',candidate.angles.map((value,i)=>`${'ABC'[i]} = ${numberFormat.format(value)}°`).join(' · '));
   const [a,b,c]=candidate.sides;
