@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tolerancer — WorkshopAssistant</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:760px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.top-menu{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#e8f1f6;border-bottom:1px solid #d5e0e8}.top-menu label{margin:0;font-size:14px}.top-menu select{width:auto;min-width:220px;padding:9px 12px;border:1px solid #a4b7c8;background:#fff;border-radius:7px;font-size:15px;color:#17324d}.body{padding:24px}label{display:block;font-weight:600;margin:16px 0 6px}input,select{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}input:focus,select:focus{outline:3px solid #68b6d0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.intro,.muted{color:#526577}.muted{font-size:13px}.results{margin-top:20px}.result-card{background:#edf7f3;border-left:4px solid #287c88;padding:16px;border-radius:8px;margin:12px 0}.result-card h2{font-size:18px;margin:0 0 10px}.result-card p{margin:7px 0}.error{color:#b42318;min-height:20px;margin-top:12px}.note{background:#f8fafc;border:1px solid #dbe5ed;padding:14px;border-radius:8px;margin-top:20px;font-size:14px;color:#526577}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.top-menu{padding:10px 18px}.top-menu select{flex:1;min-width:0}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>TOLERANCER</h1>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option></select></nav>
+<div class="body">
+<p class="intro">Slå generelle mål-, vinkel- og kanttolerancer op efter toleranceklasse.</p>
+<div class="grid">
+<div>
+<label for="dimension">Længdemål / korteste vinkelben (mm)</label>
+<input id="dimension" type="text" inputmode="decimal" placeholder="f.eks. 152,5">
+</div>
+<div>
+<label for="nominalAngle">Vinkel (grader)</label>
+<input id="nominalAngle" type="text" inputmode="decimal" placeholder="f.eks. 50">
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="class">Toleranceklasse</label>
+<select id="class">
+<option value="F">F — fin</option>
+<option value="M" selected>M — middel</option>
+<option value="C">C — grov</option>
+<option value="V">V — meget grov</option>
+</select>
+</div>
+<div>
+<label for="edgeSize">Fase/radius (mm, valgfri)</label>
+<input id="edgeSize" type="text" inputmode="decimal" placeholder="f.eks. 4">
+</div>
+</div>
+<div class="error" id="error" role="alert" aria-live="polite"></div>
+<div class="results" id="results" aria-live="polite"><p class="muted">Indtast et længdemål for at se tolerancen. Vinkel og kantmål er valgfrie.</p></div>
+<div class="note">Vinkeltolerancen vælges efter længden af vinklens korteste ben. Tolerancer angivet særskilt på en tegning har forrang for generelle tolerancer. Opslaget følger tabelværdierne fra DIN ISO 2768-1 og -2, som vist i håndbogen.</div>
+</div>
+</main>
+<script>
+const pageMenu=document.getElementById('pageMenu');
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':'index.html';
+pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
+const dimensionField=document.getElementById('dimension');
+const angleField=document.getElementById('nominalAngle');
+const edgeField=document.getElementById('edgeSize');
+const classField=document.getElementById('class');
+const errorField=document.getElementById('error');
+const resultsField=document.getElementById('results');
+const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});
+const lengthBins=[
+ {label:'0,5–3 mm',min:0.5,max:3},
+ {label:'over 3–6 mm',min:3,max:6},
+ {label:'over 6–30 mm',min:6,max:30},
+ {label:'over 30–120 mm',min:30,max:120},
+ {label:'over 120–400 mm',min:120,max:400},
+ {label:'over 400–1000 mm',min:400,max:1000},
+ {label:'over 1000–2000 mm',min:1000,max:2000},
+ {label:'over 2000–4000 mm',min:2000,max:4000}
+];
+const lengthTolerances={
+ F:[0.05,0.05,0.1,0.15,0.2,0.3,0.5,null],
+ M:[0.1,0.1,0.2,0.3,0.5,0.8,1.2,2],
+ C:[0.2,0.3,0.5,0.8,1.2,2,3,4],
+ V:[null,0.5,1,1.5,2.5,4,6,8]
+};
+const angleBins=[
+ {label:'til og med 10 mm',min:0,max:10},
+ {label:'over 10–50 mm',min:10,max:50},
+ {label:'over 50–120 mm',min:50,max:120},
+ {label:'over 120–400 mm',min:120,max:400},
+ {label:'over 400 mm',min:400,max:Infinity}
+];
+const angleTolerances={
+ F:[60,30,20,10,5],
+ M:[60,30,20,10,5],
+ C:[90,60,30,15,10],
+ V:[180,120,60,30,20]
+};
+const edgeBins=[
+ {label:'0,5–3 mm',min:0.5,max:3},
+ {label:'over 3–6 mm',min:3,max:6},
+ {label:'over 6 mm',min:6,max:Infinity}
+];
+const edgeTolerances={
+ F:[0.2,0.5,1],
+ M:[0.2,0.5,1],
+ C:[0.4,1,2],
+ V:[0.4,1,2]
+};
+
+function parseValue(field){
+ const text=field.value.trim().replace(/\s/g,'').replace(',','.');
+ if(!text)return null;
+ if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(text))return NaN;
+ const value=Number(text);
+ return Number.isFinite(value)?value:NaN;
+}
+
+function findBin(value,bins){
+ return bins.find((bin,index)=>value>=bin.min&&(index===0||value>bin.min)&&value<=bin.max)||null;
+}
+
+function addResult(title,lines){
+ if(!Array.isArray(lines))lines=[lines];
+ const card=document.createElement('section');
+ card.className='result-card';
+ const heading=document.createElement('h2');
+ heading.textContent=title;
+ card.appendChild(heading);
+ lines.forEach(line=>{
+  const paragraph=document.createElement('p');
+  paragraph.textContent=line;
+  card.appendChild(paragraph);
+ });
+ resultsField.appendChild(card);
+}
+
+function formatDms(totalMinutes){
+ const rounded=Math.round(totalMinutes);
+ const sign=rounded<0?'−':'';
+ const absolute=Math.abs(rounded);
+ const degrees=Math.floor(absolute/60);
+ const minutes=String(absolute%60).padStart(2,'0');
+ return `${sign}${degrees}°${minutes}′`;
+}
+
+function calculate(){
+ errorField.textContent='';
+ resultsField.replaceChildren();
+ const dimension=parseValue(dimensionField);
+ const angle=parseValue(angleField);
+ const edgeSize=parseValue(edgeField);
+ const toleranceClass=classField.value;
+ if(dimension===null){
+  resultsField.innerHTML='<p class="muted">Indtast et længdemål for at se tolerancen. Vinkel og kantmål er valgfrie.</p>';
+  return;
+ }
+ if(!Number.isFinite(dimension)||dimension<=0||Number.isNaN(angle)||Number.isNaN(edgeSize)){
+  errorField.textContent='Indtast gyldige, positive tal. Brug komma eller punktum som decimaltegn.';
+  return;
+ }
+ if(angle!==null&&(angle<=0||angle>=180)){
+  errorField.textContent='Vinklen skal være større end 0° og mindre end 180°.';
+  return;
+ }
+ if(edgeSize!==null&&edgeSize<=0){
+  errorField.textContent='Fase/radius skal være større end 0 mm.';
+  return;
+ }
+
+ const lengthBin=findBin(dimension,lengthBins);
+ if(lengthBin){
+  const tolerance=lengthTolerances[toleranceClass][lengthBins.indexOf(lengthBin)];
+  if(tolerance===null){
+   addResult('Længdemål',`Klasse ${toleranceClass} har ingen angivet tolerance for ${lengthBin.label}.`);
+  }else{
+   const low=dimension-tolerance,high=dimension+tolerance;
+   addResult('Længdemål',[
+    `${numberFormat.format(dimension)} mm ± ${numberFormat.format(tolerance)} mm (klasse ${toleranceClass}, ${lengthBin.label}).`,
+    `Tilladt mål: ${numberFormat.format(low)}–${numberFormat.format(high)} mm.`
+   ]);
+  }
+ }else{
+  addResult('Længdemål','Målet ligger uden for tabellens interval 0,5–4000 mm.');
+ }
+
+ if(angle!==null){
+  const angleBin=findBin(dimension,angleBins);
+  const index=angleBins.indexOf(angleBin);
+  const toleranceMinutes=angleTolerances[toleranceClass][index];
+  const nominalMinutes=angle*60;
+  addResult('Vinkel',[
+   `${formatDms(nominalMinutes)} ± ${formatDms(toleranceMinutes)} (klasse ${toleranceClass}, ${angleBin.label}).`,
+   `Tilladt vinkel: ${formatDms(nominalMinutes-toleranceMinutes)}–${formatDms(nominalMinutes+toleranceMinutes)}.`
+  ]);
+ }
+
+ if(edgeSize!==null){
+  const edgeBin=findBin(edgeSize,edgeBins);
+  if(!edgeBin){
+   addResult('Faset/rundet kant','Kantmålet skal være mindst 0,5 mm for at passe i tabellen.');
+  }else{
+   const tolerance=edgeTolerances[toleranceClass][edgeBins.indexOf(edgeBin)];
+   addResult('Faset/rundet kant',`Fase/radius ${numberFormat.format(edgeSize)} mm: ±${numberFormat.format(tolerance)} mm (klasse ${toleranceClass}, ${edgeBin.label}).`);
+  }
+ }
+}
+
+[dimensionField,angleField,edgeField].forEach(field=>field.addEventListener('input',calculate));
+classField.addEventListener('change',calculate);
+calculate();
+</script>
+</body>
+</html>
