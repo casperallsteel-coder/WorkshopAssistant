@@ -14,7 +14,7 @@
 <body>
 <main>
 <h1>TOLERANCER</h1>
-<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option></select></nav>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option><option value="gevind.html">Gevindtabel</option></select></nav>
 <div class="body">
 <p class="intro">Slå generelle mål-, vinkel- og kanttolerancer op efter toleranceklasse.</p>
 <div class="grid">
@@ -92,7 +92,7 @@
 </main>
 <script>
 const pageMenu=document.getElementById('pageMenu');
-pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':'index.html';
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':location.pathname.toLowerCase().endsWith('/gevind.html')?'gevind.html':'index.html';
 pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
 const dimensionField=document.getElementById('dimension');
 const angleField=document.getElementById('nominalAngle');

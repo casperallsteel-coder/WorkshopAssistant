@@ -14,7 +14,7 @@
 <body>
 <main>
 <h1>TREKANTSBEREGNING</h1>
-<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option></select></nav>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option><option value="gevind.html">Gevindtabel</option></select></nav>
 <div class="body">
 <p class="intro">Beregn sider, vinkler, areal og omkreds. Brug samme længdeenhed for alle sider; decimalkomma og punktum accepteres.</p>
 <label for="mode">Beregningstype</label>
@@ -53,7 +53,7 @@ const errorField=document.getElementById('error');
 const resultsField=document.getElementById('results');
 const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});
 const pageMenu=document.getElementById('pageMenu');
-pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':'index.html';
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':location.pathname.toLowerCase().endsWith('/gevind.html')?'gevind.html':'index.html';
 pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
 let previousAngleC='';
 

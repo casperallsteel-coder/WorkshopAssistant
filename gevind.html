@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gevindtabel — WorkshopAssistant</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:900px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:#fff;margin:0;padding:24px;font-size:24px}.top-menu{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#e8f1f6;border-bottom:1px solid #d5e0e8}.top-menu label{margin:0;font-size:14px}.top-menu select{width:auto;min-width:220px;padding:9px 12px;border:1px solid #a4b7c8;background:#fff;border-radius:7px;font-size:15px;color:#17324d}.body{padding:24px}.intro,.muted{color:#526577}.muted{font-size:13px}.search-wrap{max-width:420px;margin:20px 0}.search-wrap label{display:block;font-weight:600;margin:0 0 6px}.search-wrap input{width:100%;padding:12px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:17px;color:#17324d}.search-wrap input:focus{outline:3px solid #68b6d0}.table-wrap{overflow-x:auto;border:1px solid #d5e0e8;border-radius:9px;background:#fff}.thread-table{width:100%;min-width:620px;border-collapse:collapse}.thread-table caption{text-align:left;font-weight:600;padding:12px;background:#edf3f7}.thread-table th,.thread-table td{padding:10px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid #e1e8ed}.thread-table thead th{background:#f4f8fa}.thread-table tbody tr:nth-child(even){background:#f8fafc}.thread-table tbody tr:hover{background:#e8f5f1}.count{margin:10px 0;color:#526577;font-size:14px}.note{background:#f8fafc;border:1px solid #dbe5ed;padding:14px;border-radius:8px;margin-top:20px;font-size:14px;color:#526577}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}.top-menu{padding:10px 18px}.top-menu select{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>GEVINDTABEL</h1>
+<nav class="top-menu" aria-label="Hovedmenu"><label for="pageMenu">Gå til side</label><select id="pageMenu"><option value="index.html">Emneberegner</option><option value="trekantsberegning.html">Trekantsberegning</option><option value="tolerancer.html">Tolerancer</option><option value="gevind.html">Gevindtabel</option></select></nav>
+<div class="body">
+<p class="intro">Metrisk ISO-grovgevind med stigning og anbefalet forboringsdiameter.</p>
+<div class="search-wrap">
+<label for="search">Søg efter gevindstørrelse eller stigning</label>
+<input id="search" type="search" placeholder="f.eks. M6 eller 1,25" autocomplete="off">
+</div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="table-wrap">
+<table class="thread-table">
+<caption>Metrisk ISO-grovgevind</caption>
+<thead><tr><th scope="col">Gevind</th><th scope="col">Nominel diameter (mm)</th><th scope="col">Stigning (mm)</th><th scope="col">Forboring, ca. (mm)</th></tr></thead>
+<tbody id="threadRows"></tbody>
+</table>
+</div>
+<div class="note">Forboringsdiameteren er beregnet som nominel diameter minus gevindstigning (D − P) og er vejledende. Kontrollér altid mod gevindtap-producentens anbefalinger, materiale og ønsket gevindindgreb. Tabellen viser grovgevind; fingevind kan tilføjes særskilt.</div>
+</div>
+</main>
+<script>
+const pageMenu=document.getElementById('pageMenu');
+pageMenu.value=location.pathname.toLowerCase().endsWith('/trekantsberegning.html')?'trekantsberegning.html':location.pathname.toLowerCase().endsWith('/tolerancer.html')?'tolerancer.html':location.pathname.toLowerCase().endsWith('/gevind.html')?'gevind.html':'index.html';
+pageMenu.addEventListener('change',()=>{location.href=pageMenu.value});
+const searchField=document.getElementById('search');
+const rowsField=document.getElementById('threadRows');
+const countField=document.getElementById('count');
+const numberFormat=new Intl.NumberFormat('da-DK',{maximumFractionDigits:2});
+const threads=[
+ [1,0.25],[1.2,0.25],[1.4,0.3],[1.6,0.35],[1.8,0.35],[2,0.4],[2.2,0.45],[2.5,0.45],
+ [3,0.5],[3.5,0.6],[4,0.7],[4.5,0.75],[5,0.8],[6,1],[7,1],[8,1.25],[9,1.25],
+ [10,1.5],[11,1.5],[12,1.75],[14,2],[16,2],[18,2.5],[20,2.5],[22,2.5],[24,3],
+ [27,3],[30,3.5],[33,3.5],[36,4],[39,4],[42,4.5],[45,4.5],[48,5],[52,5],
+ [56,5.5],[60,5.5],[64,6]
+];
+
+function normalized(value){
+ return value.toLowerCase().replace(/,/g,'.').replace(/[×x\s]/g,'');
+}
+
+function renderRows(){
+ const query=normalized(searchField.value.trim());
+ const matches=threads.filter(([diameter,pitch])=>{
+  const size=numberFormat.format(diameter);
+  const pitchText=numberFormat.format(pitch);
+  const designation=normalized(`M${size}x${pitchText}`);
+  return !query||`m${normalized(size)}`===query||designation===query||(query.includes('x')&&designation.startsWith(query))||normalized(pitchText).startsWith(query);
+ });
+ rowsField.replaceChildren();
+ matches.forEach(([diameter,pitch])=>{
+  const row=document.createElement('tr');
+  const values=[
+   `M${numberFormat.format(diameter)} × ${numberFormat.format(pitch)}`,
+   numberFormat.format(diameter),
+   numberFormat.format(pitch),
+   numberFormat.format(diameter-pitch)
+  ];
+  values.forEach((value,index)=>{
+   const cell=document.createElement(index===0?'th':'td');
+   if(index===0)cell.scope='row';
+   cell.textContent=value;
+   row.appendChild(cell);
+  });
+  rowsField.appendChild(row);
+ });
+ countField.textContent=`Viser ${matches.length} af ${threads.length} gevindstørrelser.`;
+}
+
+searchField.addEventListener('input',renderRows);
+renderRows();
+</script>
+</body>
+</html>
